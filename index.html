@@ -58,15 +58,15 @@ button{cursor:pointer}
 <h2 style="text-align:center">💰 TIMIZA</h2>
 <p style="text-align:center" class="notice" data-i="loginSub">Ingia kwenye mfumo wako</p>
 <label data-i="username">Jina la mtumiaji</label>
-<input id="loginUser" placeholder="admin">
+<input id="loginUser" placeholder="Jina lako">
 <label data-i="password">Password</label>
-<input id="loginPass" type="password" placeholder="1234">
+<input id="loginPass" type="password" placeholder="Password yako">
 <br>
 <button class="btn" onclick="login()" data-i="loginBtn">🔓 Ingia</button>
 <p class="notice" id="loginMsg" style="text-align:center"></p>
 <div id="firstAdminBox" style="display:none;border-top:1px solid #eee;margin-top:14px;padding-top:12px">
 <p class="notice" data-i="firstAdmin">Hii ni mara ya kwanza. Tengeneza Admin:</p>
-<button class="btn2" style="width:100%" onclick="createFirstAdmin()" data-i="createAdmin">👑 Tengeneza Admin (admin / 1234)</button>
+<button class="btn2" style="width:100%" onclick="createFirstAdmin()" data-i="createAdmin">👑 Tengeneza Admin</button>
 </div>
 <div class="topbtns">
 <button onclick="setLang('sw')" style="background:#e8f5ee;border:1px solid #cfe3d8">🇹🇿 Kiswahili</button>
@@ -205,7 +205,7 @@ button{cursor:pointer}
 <label data-i="username2">Jina la mtumiaji</label>
 <input id="newUser" placeholder="mfano: juma">
 <label data-i="password2">Password</label>
-<input id="newPass" type="password" placeholder="mfano: 4321">
+<input id="newPass" type="password" placeholder="Password ya wakala">
 <label data-i="regionLabel">Mkoa</label>
 <input id="newRegion" list="regions" placeholder="Chagua mkoa">
 <label data-i="planLabel">Bei ya mwezi (Category)</label>
@@ -254,8 +254,8 @@ const DEFAULT_TIERS={
 'Halotel':{'deposit':[[1000,34],[2000,36],[4000,82],[5000,100],[6000,162],[10000,180],[13000,180],[51000,307],[55000,307],[187000,451]],'withdraw':[[7500,220],[8000,260],[100000,730]]}
 };
 const DICT={
-sw:{tag:'Mfumo wa Wakala wa Simu',loginSub:'Ingia kwenye mfumo wako',username:'Jina la mtumiaji',password:'Password',loginBtn:'🔓 Ingia',blockedTitle:'Akaunti Imesimamishwa',logout:'🚪 Toka',logout2:'🚪 Toka',today:'Kamisheni ya Leo',month:'Kamisheni ya Mwezi',totalTx:'Miamala Leo',grand:'Jumla Yote',targetTitle:'Lengo la Mwezi',targetLabel:'Lengo la kamisheni mwezi huu (TSh)',rushTitle:'Mode ya Haraka / Rush Mode',actShort:'Kutoa / Kuweka',withdraw:'Kutoa',deposit:'Kuweka',otherAmt:'Nyingine',planTitle:'Mpango wa Mwezi / Monthly Plan',planTargetLabel:'Lengo la kamisheni mwezi mzima (TSh)',planDaysLabel:'Siku za kazi kwa mwezi',commPerDay:'Kamisheni kwa siku',txPerDay:'Miamala kwa siku',doneToday:'Umefanya leo',todayComm:'Kamisheni ya leo',addTitle:'Andika Miamala',date:'Tarehe',net:'Mtandao',act:'Shughuli',withdraw2:'Kutoa Pesa',deposit2:'Kuweka Pesa',amt:'Kiasi (TSh)',saveBtn:'💾 Hifadhi Miamala',tiersTitle:'Viwango vya Kamisheni',showTiers:'👁️ Onyesha Viwango',tiersNote:'Hivi ndiyo viwango kutoka kwenye COMMISION.xlsx yako.',addTierTitle:'Ongeza Kiwango Kipya',net2:'Mtandao',actShort2:'Kutoa / Kuweka',withdraw3:'Kutoa',deposit3:'Kuweka',amt2:'Kiasi (TSh)',commLabel:'Kamisheni (TSh)',addTierBtn:'➕ Ongeza Kiwango Hiki',agentsTitle:'Mawakala Wote (Admin)',addAgentTitle:'Ongeza Wakala Mpya',username2:'Jina la mtumiaji',password2:'Password',planLabel:'Bei ya mwezi (Category)',paidUntilLabel:'Amelipia mpaka tarehe',addAgentBtn:'➕ Ongeza Wakala',changePass:'🔑 Badilisha Password Yangu',hist:'Historia ya Miamala',backup:'Backup ya Data',downloadB:'⬇️ Pakua Backup Yote',localNote:'Data inahifadhiwa kwenye server (internet).',viewLabel:'Onyesha miamala ya',viewMine:'Mimi tu',viewAll:'Wote (Admin)',firstAdmin:'Hii ni mara ya kwanza. Tengeneza Admin:',createAdmin:'👑 Tengeneza Admin (admin / 1234)',filterRegion:'Chuja kwa mkoa',regionLabel:'Mkoa'},
-en:{tag:'Mobile Agent System',loginSub:'Log in to your system',username:'Username',password:'Password',loginBtn:'🔓 Log In',blockedTitle:'Account Suspended',logout:'🚪 Log Out',logout2:'🚪 Log Out',today:'Today Commission',month:'Monthly Commission',totalTx:'Transactions Today',grand:'Grand Total',targetTitle:'Monthly Target',targetLabel:'Commission target this month (TSh)',rushTitle:'Rush Mode',actShort:'Withdraw / Deposit',withdraw:'Withdraw',deposit:'Deposit',otherAmt:'Other',planTitle:'Monthly Plan',planTargetLabel:'Monthly commission target (TSh)',planDaysLabel:'Working days per month',commPerDay:'Commission per day',txPerDay:'Transactions per day',doneToday:'Done today',todayComm:'Today commission',addTitle:'Record Transaction',date:'Date',net:'Network',act:'Activity',withdraw2:'Withdraw Money',deposit2:'Deposit Money',amt:'Amount (TSh)',saveBtn:'💾 Save Transaction',tiersTitle:'Commission Rates',showTiers:'👁️ Show Rates',tiersNote:'These are the rates from your COMMISION.xlsx.',addTierTitle:'Add New Rate',net2:'Network',actShort2:'Withdraw / Deposit',withdraw3:'Withdraw',deposit3:'Deposit',amt2:'Amount (TSh)',commLabel:'Commission (TSh)',addTierBtn:'➕ Add This Rate',agentsTitle:'All Agents (Admin)',addAgentTitle:'Add New Agent',username2:'Username',password2:'Password',planLabel:'Monthly price (Category)',paidUntilLabel:'Paid until date',addAgentBtn:'➕ Add Agent',changePass:'🔑 Change My Password',hist:'Transaction History',backup:'Data Backup',downloadB:'⬇️ Download Full Backup',localNote:'Data is stored on the server (internet).',viewLabel:'Show transactions of',viewMine:'Only me',viewAll:'Everyone (Admin)',firstAdmin:'First time here. Create Admin:',createAdmin:'👑 Create Admin (admin / 1234)',filterRegion:'Filter by region',regionLabel:'Region'}
+sw:{tag:'Mfumo wa Wakala wa Simu',loginSub:'Ingia kwenye mfumo wako',username:'Jina la mtumiaji',password:'Password',loginBtn:'🔓 Ingia',blockedTitle:'Akaunti Imesimamishwa',logout:'🚪 Toka',logout2:'🚪 Toka',today:'Kamisheni ya Leo',month:'Kamisheni ya Mwezi',totalTx:'Miamala Leo',grand:'Jumla Yote',targetTitle:'Lengo la Mwezi',targetLabel:'Lengo la kamisheni mwezi huu (TSh)',rushTitle:'Mode ya Haraka / Rush Mode',actShort:'Kutoa / Kuweka',withdraw:'Kutoa',deposit:'Kuweka',otherAmt:'Nyingine',planTitle:'Mpango wa Mwezi / Monthly Plan',planTargetLabel:'Lengo la kamisheni mwezi mzima (TSh)',planDaysLabel:'Siku za kazi kwa mwezi',commPerDay:'Kamisheni kwa siku',txPerDay:'Miamala kwa siku',doneToday:'Umefanya leo',todayComm:'Kamisheni ya leo',addTitle:'Andika Miamala',date:'Tarehe',net:'Mtandao',act:'Shughuli',withdraw2:'Kutoa Pesa',deposit2:'Kuweka Pesa',amt:'Kiasi (TSh)',saveBtn:'💾 Hifadhi Miamala',tiersTitle:'Viwango vya Kamisheni',showTiers:'👁️ Onyesha Viwango',tiersNote:'Hivi ndiyo viwango kutoka kwenye COMMISION.xlsx yako.',addTierTitle:'Ongeza Kiwango Kipya',net2:'Mtandao',actShort2:'Kutoa / Kuweka',withdraw3:'Kutoa',deposit3:'Kuweka',amt2:'Kiasi (TSh)',commLabel:'Kamisheni (TSh)',addTierBtn:'➕ Ongeza Kiwango Hiki',agentsTitle:'Mawakala Wote (Admin)',addAgentTitle:'Ongeza Wakala Mpya',username2:'Jina la mtumiaji',password2:'Password',planLabel:'Bei ya mwezi (Category)',paidUntilLabel:'Amelipia mpaka tarehe',addAgentBtn:'➕ Ongeza Wakala',changePass:'🔑 Badilisha Password Yangu',hist:'Historia ya Miamala',backup:'Backup ya Data',downloadB:'⬇️ Pakua Backup Yote',localNote:'Data inahifadhiwa kwenye server (internet).',viewLabel:'Onyesha miamala ya',viewMine:'Mimi tu',viewAll:'Wote (Admin)',firstAdmin:'Hii ni mara ya kwanza. Tengeneza Admin:',createAdmin:'👑 Tengeneza Admin',filterRegion:'Chuja kwa mkoa',regionLabel:'Mkoa'},
+en:{tag:'Mobile Agent System',loginSub:'Log in to your system',username:'Username',password:'Password',loginBtn:'🔓 Log In',blockedTitle:'Account Suspended',logout:'🚪 Log Out',logout2:'🚪 Log Out',today:'Today Commission',month:'Monthly Commission',totalTx:'Transactions Today',grand:'Grand Total',targetTitle:'Monthly Target',targetLabel:'Commission target this month (TSh)',rushTitle:'Rush Mode',actShort:'Withdraw / Deposit',withdraw:'Withdraw',deposit:'Deposit',otherAmt:'Other',planTitle:'Monthly Plan',planTargetLabel:'Monthly commission target (TSh)',planDaysLabel:'Working days per month',commPerDay:'Commission per day',txPerDay:'Transactions per day',doneToday:'Done today',todayComm:'Today commission',addTitle:'Record Transaction',date:'Date',net:'Network',act:'Activity',withdraw2:'Withdraw Money',deposit2:'Deposit Money',amt:'Amount (TSh)',saveBtn:'💾 Save Transaction',tiersTitle:'Commission Rates',showTiers:'👁️ Show Rates',tiersNote:'These are the rates from your COMMISION.xlsx.',addTierTitle:'Add New Rate',net2:'Network',actShort2:'Withdraw / Deposit',withdraw3:'Withdraw',deposit3:'Deposit',amt2:'Amount (TSh)',commLabel:'Commission (TSh)',addTierBtn:'➕ Add This Rate',agentsTitle:'All Agents (Admin)',addAgentTitle:'Add New Agent',username2:'Username',password2:'Password',planLabel:'Monthly price (Category)',paidUntilLabel:'Paid until date',addAgentBtn:'➕ Add Agent',changePass:'🔑 Change My Password',hist:'Transaction History',backup:'Data Backup',downloadB:'⬇️ Download Full Backup',localNote:'Data is stored on the server (internet).',viewLabel:'Show transactions of',viewMine:'Only me',viewAll:'Everyone (Admin)',firstAdmin:'First time here. Create Admin:',createAdmin:'👑 Create Admin',filterRegion:'Filter by region',regionLabel:'Region'}
 };
 
 let db=null;
@@ -287,17 +287,27 @@ function initFirebase(){
 async function checkFirstAdmin(){
  if(!db){document.getElementById('loginMsg').textContent=lang==='sw'?'Weka firebaseConfig kwanza kwenye code.':'Put firebaseConfig in the code first.';return}
  try{
-  const doc=await db.collection('users').doc('admin').get();
-  document.getElementById('firstAdminBox').style.display=doc.exists?'none':'block';
+  const snap=await db.collection('users').where('role','==','admin').limit(1).get();
+  document.getElementById('firstAdminBox').style.display=snap.empty?'block':'none';
  }catch(e){document.getElementById('firstAdminBox').style.display='block'}
 }
 async function createFirstAdmin(){
  if(!db)return;
- await db.collection('users').doc('admin').set({username:'admin',pass:'1234',role:'admin',plan:20000,region:'Dar es Salaam',paidUntil:'2099-12-31',blocked:false,target:500000,planDays:30});
+ let u=prompt(lang==='sw'?'Chagua jina la Admin (mfano: admin):':'Choose Admin username (example: admin):','admin');
+ if(!u)return;
+ u=u.trim().toLowerCase();
+ if(!u)return;
+ let p=prompt(lang==='sw'?'Chagua password yako ya siri (angalau herufi 4). Usiiandike popote kwenye site:':'Choose your secret password (at least 4 characters). Do not write it anywhere on the site:');
+ if(!p||p.length<4){alert(lang==='sw'?'Password lazima iwe angalau herufi 4':'Password must be at least 4 characters');return}
+ let p2=prompt(lang==='sw'?'Rudia password hiyo hiyo:':'Repeat the same password:');
+ if(p!==p2){alert(lang==='sw'?'Password hazifanani':'Passwords do not match');return}
+ const ex=await db.collection('users').doc(u).get();
+ if(ex.exists){alert(lang==='sw'?'Jina hilo tayari lipo. Jaribu jina lingine.':'That username already exists. Try another name.');return}
+ await db.collection('users').doc(u).set({username:u,pass:p,role:'admin',plan:20000,region:'Dar es Salaam',paidUntil:'2099-12-31',blocked:false,target:500000,planDays:30});
  await db.collection('settings').doc('tiers').set({tiers:tiersData});
- alert(lang==='sw'?'Admin ametengenezwa. Ingia na admin / 1234':'Admin created. Log in with admin / 1234');
+ alert(lang==='sw'?'Admin ametengenezwa. Ingia sasa kwa jina na password uliyochagua.':'Admin created. Log in now with the username and password you chose.');
  document.getElementById('firstAdminBox').style.display='none';
- document.getElementById('loginUser').value='admin';
+ document.getElementById('loginUser').value=u;
 }
 async function login(){
  if(!initFirebase()){document.getElementById('loginMsg').textContent=lang==='sw'?'Weka firebaseConfig kwanza kwenye code.':'Put firebaseConfig in the code first.';return}
@@ -409,8 +419,8 @@ async function delTx(id){if(confirm(lang==='sw'?'Futa miamala hii?':'Delete this
 function toggleTiers(){
  if(!isAdmin())return;
  if(!tierOpen){
-  const pin=prompt(lang==='sw'?'Weka PIN kuona viwango:':'Enter PIN to view rates:');
-  if(pin!=='1234'){alert(lang==='sw'?'PIN si sahihi':'Wrong PIN');return}
+  const pin=prompt(lang==='sw'?'Weka password yako ya Admin kuona viwango:':'Enter your Admin password to view rates:');
+  if(pin!==me.pass){alert(lang==='sw'?'Password si sahihi':'Wrong password');return}
   tierOpen=true;document.getElementById('tierBox').style.display='block';
   document.getElementById('tierBtn').textContent=lang==='sw'?'🙈 Ficha Viwango':'🙈 Hide Rates';
  }else{tierOpen=false;document.getElementById('tierBox').style.display='none';document.getElementById('tierBtn').textContent=t('showTiers')}
