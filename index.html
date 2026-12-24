@@ -284,6 +284,9 @@ function initFirebase(){
  db=firebase.firestore();
  return true;
 }
+async function saveTiersToDb(){
+ await db.collection('settings').doc('tiers').set({tiersJson:JSON.stringify(tiersData)});
+}
 async function checkFirstAdmin(){
  if(!db){document.getElementById('loginMsg').textContent=lang==='sw'?'Weka firebaseConfig kwanza kwenye code.':'Put firebaseConfig in the code first.';return}
  try{
@@ -304,7 +307,7 @@ async function createFirstAdmin(){
  const ex=await db.collection('users').doc(u).get();
  if(ex.exists){alert(lang==='sw'?'Jina hilo tayari lipo. Jaribu jina lingine.':'That username already exists. Try another name.');return}
  await db.collection('users').doc(u).set({username:u,pass:p,role:'admin',plan:20000,region:'Dar es Salaam',paidUntil:'2099-12-31',blocked:false,target:500000,planDays:30});
- await db.collection('settings').doc('tiers').set({tiers:tiersData});
+ await saveTiersToDb();
  alert(lang==='sw'?'Admin ametengenezwa. Ingia sasa kwa jina na password uliyochagua.':'Admin created. Log in now with the username and password you chose.');
  document.getElementById('firstAdminBox').style.display='none';
  document.getElementById('loginUser').value=u;
@@ -345,7 +348,7 @@ function startListeners(){
   renderUsers();applyLang();
  }));
  unsubscribers.push(db.collection('settings').doc('tiers').onSnapshot(function(doc){
-  if(doc.exists&&doc.data().tiers)tiersData=doc.data().tiers;
+  if(doc.exists){const d=doc.data(); if(d.tiersJson){try{tiersData=JSON.parse(d.tiersJson)}catch(e){}} else if(d.tiers){tiersData=d.tiers}}
   renderTiers();live();
  }));
  let q=db.collection('tx').orderBy('createdAt','desc');
@@ -439,22 +442,27 @@ function renderTiers(){
  box.innerHTML=html;
 }
 async function addTier(){
- const net=document.getElementById('addNet').value;
- const act=document.getElementById('addAct').value;
- const amt=+document.getElementById('addAmt').value;
- const comm=+document.getElementById('addComm').value;
- if(!amt||!comm){alert(lang==='sw'?'Jaza kiasi na kamisheni':'Fill amount and commission');return}
- if(!tiersData[net])tiersData[net]={withdraw:[],deposit:[]};
- tiersData[net][act]=tiersData[net][act].filter(function(x){return x[0]!==amt});
- tiersData[net][act].push([amt,comm]);tiersData[net][act].sort(function(a,b){return a[0]-b[0]});
- await db.collection('settings').doc('tiers').set({tiers:tiersData});
- document.getElementById('addAmt').value='';document.getElementById('addComm').value='';
- alert((lang==='sw'?'Kiwango kimeongezwa kwa wote: ':'Rate added for everyone: ')+net+' '+fmt(amt)+' = '+fmt(comm));
+ try{
+  const net=document.getElementById('addNet').value;
+  const act=document.getElementById('addAct').value;
+  const amt=+document.getElementById('addAmt').value;
+  const comm=+document.getElementById('addComm').value;
+  if(!amt||!comm){alert('Jaza kiasi na kamisheni kwanza');return;}
+  if(!tiersData[net])tiersData[net]={withdraw:[],deposit:[]};
+  if(!tiersData[net][act])tiersData[net][act]=[];
+  tiersData[net][act]=tiersData[net][act].filter(function(x){return x[0]!==amt});
+  tiersData[net][act].push([amt,comm]);
+  tiersData[net][act].sort(function(a,b){return a[0]-b[0]});
+  await saveTiersToDb();
+  renderTiers();
+  document.getElementById('addAmt').value='';document.getElementById('addComm').value='';
+  alert('✅ Kimeongezwa: '+net+' '+fmt(amt)+' = '+fmt(comm));
+ }catch(e){alert('Imeshindikana: '+e.message)}
 }
 async function delTier(net,act,amt){
  if(!confirm(lang==='sw'?'Futa kiwango hiki?':'Delete this rate?'))return;
  tiersData[net][act]=tiersData[net][act].filter(function(x){return x[0]!==amt});
- await db.collection('settings').doc('tiers').set({tiers:tiersData});
+ await saveTiersToDb();
 }
 async function addAgent(){
  const name=document.getElementById('newUser').value.trim().toLowerCase();
