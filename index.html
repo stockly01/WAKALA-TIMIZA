@@ -291,7 +291,7 @@ function renderAnalytics(){
  document.getElementById('anMsg').innerHTML=lang==='sw'?`📊 Mwezi huu: miamala <b>${dM.c}</b> ya <b>${fmt(dM.amt)} TSh</b>. Kila mhamala wastani <b>${fmt(avg(dM.amt,dM.c))} TSh</b>, kamisheni wastani <b>${fmt(avg(dM.comm,dM.c))} TSh</b>. Wiki: <b>${dW.c}</b> miamala, wastani <b>${fmt(avg(dW.amt,dW.c))} TSh</b>. Leo: <b>${dT.c}</b>, wastani <b>${fmt(avg(dT.amt,dT.c))} TSh</b>.`:`📊 This month: <b>${dM.c}</b> transactions totaling <b>${fmt(dM.amt)} TSh</b>. Avg per transaction <b>${fmt(avg(dM.amt,dM.c))} TSh</b>, avg commission <b>${fmt(avg(dM.comm,dM.c))} TSh</b>. Week: <b>${dW.c}</b>, avg <b>${fmt(avg(dW.amt,dW.c))} TSh</b>. Today: <b>${dT.c}</b>, avg <b>${fmt(avg(dT.amt,dT.c))} TSh</b>.`;
 }
 function renderMarket(){const el=document.getElementById('mktChart');if(!el||!me)return;const txs=visibleTx();const days=[];const now=new Date();const loc=lang==='sw'?'sw-TZ':'en-GB';for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const iso=d.toISOString().slice(0,10);const dayTx=txs.filter(function(x){return x.date===iso});const comm=dayTx.reduce(function(s,x){return s+x.comm},0);days.push({label:d.toLocaleDateString(loc,{weekday:'short'}),iso:iso,comm:comm})}const max=Math.max.apply(null,days.map(function(d){return d.comm}).concat([1]));el.innerHTML=days.map(function(d){return '<div class="mktCol"><b>'+fmt(d.comm)+'</b><div class="mktBar" style="height:'+Math.max(8,d.comm/max*110)+'px"></div><small>'+d.label+'<br>'+d.iso.slice(5)+'</small></div>'}).join('');const today=days[6].comm,yest=days[5].comm;document.getElementById('mktIndex').textContent=fmt(today)+' TSh';const diff=yest?Math.round((today-yest)/yest*100):0;const tr=document.getElementById('mktTrend');tr.textContent=(diff>=0?'▲ +':'▼ ')+diff+'% '+t('todayVsYest');tr.style.color=diff>=0?'#2ECC71':'#FF5A5A';const perNet={};txs.forEach(function(x){perNet[x.net]=(perNet[x.net]||0)+x.comm});const total=Object.values(perNet).reduce(function(s,v){return s+v},0)||1;const sorted=Object.entries(perNet).sort(function(a,b){return b[1]-a[1]});document.getElementById('mktNets').innerHTML='<b style="color:#071E3A">'+t('leadingNet')+'</b>'+(sorted.length?sorted.map(function(e){return '<div class="netRow"><span>'+e[0]+' • '+fmt(e[1])+' TSh</span><span class="pct">'+Math.round(e[1]/total*100)+'%</span></div>'}).join(''):'<p class="notice">'+t('noTx')+'</p>')}
-function render(){if(!me)return;const txs=visibleTx();const today=todayISO();const ym=today.slice(0,7);const dayTx=txs.filter(function(x){return x.date===today});const monthTx=txs.filter(function(x){return x.date.slice(0,7)===ym});const sDay=dayTx.reduce(function(s,x){return s+x.comm},0);const sMonth=monthTx.reduce(function(s,x){return s+s.comm},0);const sGrand=txs.reduce(function(s,x){return s+x.comm},0);document.getElementById('sToday').textContent=fmt(sDay)+' TSh';document.getElementById('sMonth').textContent=fmt(sMonth)+' TSh';document.getElementById('sTx').textContent=dayTx.length;document.getElementById('sGrand').textContent=fmt(sGrand)+' TSh';const target=me.target||500000;const remain=Math.max(0,target-sMonth);const now=new Date();const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();const daysLeft=daysInMonth-now.getDate()+1;const perDay=Math.ceil(remain/Math.max(1,daysLeft));let msg='';if(remain<=0)msg='🎉 '+(lang==='sw'?'Hongera! Umemaliza lengo la mwezi.':'Congratulations! Monthly target reached.');else if(lang==='sw')msg='🎯 Unabakiwa na <b>'+fmt(remain)+' TSh</b>. Siku zilizobaki: <b>'+daysLeft+'</b>. Fanya kamisheni <b>'+fmt(perDay)+' TSh</b> kwa siku kufikia lengo.';else msg='🎯 Remaining: <b>'+fmt(remain)+' TSh</b>. Days left: <b>'+daysLeft+'</b>. Earn <b>'+fmt(perDay)+' TSh</b> per day to reach target.';document.getElementById('strategy').innerHTML=msg;const list=document.getElementById('list');if(!txs.length)list.innerHTML='<p class="notice">'+(lang==='sw'?'Hakuna miamala bado. Bonyeza Mode ya Haraka au andika hapo juu.':'No transactions yet. Tap Rush Mode or add above.')+'</p>';else{list.innerHTML=txs.map(function(x){const actTxt=x.act==='withdraw'?(lang==='sw'?'Kutoa':'Withdraw'):(lang==='sw'?'Kuweka':'Deposit');const ownerTxt=isAdmin()?' • '+x.owner:'';return '<div class="tx"><div><b>'+x.net+'</b> • '+actTxt+ownerTxt+'<small>'+x.date+' • '+(lang==='sw'?'Kiasi ':'Amount ')+fmt(x.amt)+' TSh • '+(lang==='sw'?'Kamisheni +':'Commission +')+fmt(x.comm)+' TSh</small></div><button class="del" onclick="delTx(\''+x.id+'\')">'+(lang==='sw'?'Futa':'Delete')+'</button></div>'}).join('')}updatePlan();renderMarket();renderAnalytics();calcRecon()}
+function render(){if(!me)return;const txs=visibleTx();const today=todayISO();const ym=today.slice(0,7);const dayTx=txs.filter(function(x){return x.date===today});const monthTx=txs.filter(function(x){return x.date.slice(0,7)===ym});const sDay=dayTx.reduce(function(s,x){return s+x.comm},0);const sMonth=monthTx.reduce(function(s,x){return s+x.comm},0);const sGrand=txs.reduce(function(s,x){return s+x.comm},0);document.getElementById('sToday').textContent=fmt(sDay)+' TSh';document.getElementById('sMonth').textContent=fmt(sMonth)+' TSh';document.getElementById('sTx').textContent=dayTx.length;document.getElementById('sGrand').textContent=fmt(sGrand)+' TSh';const target=me.target||500000;const remain=Math.max(0,target-sMonth);const now=new Date();const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();const daysLeft=daysInMonth-now.getDate()+1;const perDay=Math.ceil(remain/Math.max(1,daysLeft));let msg='';if(remain<=0)msg='🎉 '+(lang==='sw'?'Hongera! Umemaliza lengo la mwezi.':'Congratulations! Monthly target reached.');else if(lang==='sw')msg='🎯 Unabakiwa na <b>'+fmt(remain)+' TSh</b>. Siku zilizobaki: <b>'+daysLeft+'</b>. Fanya kamisheni <b>'+fmt(perDay)+' TSh</b> kwa siku kufikia lengo.';else msg='🎯 Remaining: <b>'+fmt(remain)+' TSh</b>. Days left: <b>'+daysLeft+'</b>. Earn <b>'+fmt(perDay)+' TSh</b> per day to reach target.';document.getElementById('strategy').innerHTML=msg;const list=document.getElementById('list');if(!txs.length)list.innerHTML='<p class="notice">'+(lang==='sw'?'Hakuna miamala bado. Bonyeza Mode ya Haraka au andika hapo juu.':'No transactions yet. Tap Rush Mode or add above.')+'</p>';else{list.innerHTML=txs.map(function(x){const actTxt=x.act==='withdraw'?(lang==='sw'?'Kutoa':'Withdraw'):(lang==='sw'?'Kuweka':'Deposit');const ownerTxt=isAdmin()?' • '+x.owner:'';return '<div class="tx"><div><b>'+x.net+'</b> • '+actTxt+ownerTxt+'<small>'+x.date+' • '+(lang==='sw'?'Kiasi ':'Amount ')+fmt(x.amt)+' TSh • '+(lang==='sw'?'Kamisheni +':'Commission +')+fmt(x.comm)+' TSh</small></div><button class="del" onclick="delTx(\''+x.id+'\')">'+(lang==='sw'?'Futa':'Delete')+'</button></div>'}).join('')}updatePlan();renderMarket();renderAnalytics();calcRecon()}
 function rushNet(name,btn){rushNetSel=name;document.querySelectorAll('.rushNet').forEach(function(b){b.classList.remove('on')});btn.classList.add('on')}
 async function rushTap(amt){if(!me||!db)return;const act=document.getElementById('rushAct').value;const r=commissionFor(rushNetSel,act,amt);if(!r.found){document.getElementById('rushMsg').innerHTML=(lang==='sw'?'Hakuna kiwango cha ':'No rate for ')+'<b>'+rushNetSel+'</b>';return}await db.collection('tx').add({owner:me.username,date:document.getElementById('fDate').value||todayISO(),net:rushNetSel,act:act,amt:amt,comm:r.comm,tierAmt:r.tierAmt,createdAt:Date.now()});document.getElementById('rushMsg').innerHTML='✓ <b>'+rushNetSel+' '+(act==='withdraw'?(lang==='sw'?'Kutoa':'Withdraw'):(lang==='sw'?'Kuweka':'Deposit'))+' '+fmt(amt)+' TSh</b> • '+(lang==='sw'?'Kamisheni +':'Commission +')+fmt(r.comm)+' TSh';if(navigator.vibrate)navigator.vibrate(60)}
 function rushOther(){const v=prompt(lang==='sw'?'Kiasi (TSh)?':'Amount (TSh)?','');if(v&&+v>0)rushTap(+v)}
@@ -348,20 +348,24 @@ function parseAmount(text){
  }
  return total;
 }
-function detectNet(text){
- const t=text.toLowerCase();
- if(t.includes('mpesa')||t.includes('m pesa')||t.includes('m-pesa')||t.includes('em pesa')||t.includes('empesa'))return 'M-Pesa';
- if(t.includes('mix')||t.includes('miks')||t.includes('yas'))return 'Mix by Yas';
+function explicitNet(text){
+ const t=text.toLowerCase().replace(/\s+/g,'');
+ if(t.includes('halopesa')||t.includes('halotel')||t.includes('halo'))return 'Halotel';
  if(t.includes('airtel'))return 'Airtel Money';
- if(t.includes('halo'))return 'Halotel';
- return rushNetSel||'M-Pesa';
+ if(t.includes('mix')||t.includes('miks')||t.includes('yas'))return 'Mix by Yas';
+ if(t.includes('mpesa'))return 'M-Pesa';
+ return null;
+}
+function detectNet(text){
+ return explicitNet(text)||rushNetSel||'M-Pesa';
 }
 function walletIndex(text){
+ const n=explicitNet(text);
+ if(n==='Halotel')return 3;
+ if(n==='Airtel Money')return 2;
+ if(n==='Mix by Yas')return 1;
+ if(n==='M-Pesa')return 0;
  const t=text.toLowerCase();
- if(t.includes('mpesa')||t.includes('m pesa')||t.includes('empesa'))return 0;
- if(t.includes('mix')||t.includes('miks')||t.includes('yas'))return 1;
- if(t.includes('airtel'))return 2;
- if(t.includes('halo'))return 3;
  if(t.includes('cash')||t.includes('taslimu')||t.includes('mfukoni'))return 4;
  return -1;
 }
@@ -381,7 +385,7 @@ function isCompleteCommand(text){
  const low=text.toLowerCase();
  if(navTarget(low))return true;
  const hasAct=low.includes('weka')||low.includes('toa')||low.includes('deposit')||low.includes('withdraw');
- return hasAct && parseAmount(text)>0;
+ return hasAct && parseAmount(text)>0 && explicitNet(text)!==null;
 }
 async function handleVoiceCommand(text){
  const low=text.toLowerCase();
