@@ -291,99 +291,163 @@ function renderAnalytics(){
  document.getElementById('anMsg').innerHTML=lang==='sw'?`📊 Mwezi huu: miamala <b>${dM.c}</b> ya <b>${fmt(dM.amt)} TSh</b>. Kila mhamala wastani <b>${fmt(avg(dM.amt,dM.c))} TSh</b>, kamisheni wastani <b>${fmt(avg(dM.comm,dM.c))} TSh</b>. Wiki: <b>${dW.c}</b> miamala, wastani <b>${fmt(avg(dW.amt,dW.c))} TSh</b>. Leo: <b>${dT.c}</b>, wastani <b>${fmt(avg(dT.amt,dT.c))} TSh</b>.`:`📊 This month: <b>${dM.c}</b> transactions totaling <b>${fmt(dM.amt)} TSh</b>. Avg per transaction <b>${fmt(avg(dM.amt,dM.c))} TSh</b>, avg commission <b>${fmt(avg(dM.comm,dM.c))} TSh</b>. Week: <b>${dW.c}</b>, avg <b>${fmt(avg(dW.amt,dW.c))} TSh</b>. Today: <b>${dT.c}</b>, avg <b>${fmt(avg(dT.amt,dT.c))} TSh</b>.`;
 }
 function renderMarket(){const el=document.getElementById('mktChart');if(!el||!me)return;const txs=visibleTx();const days=[];const now=new Date();const loc=lang==='sw'?'sw-TZ':'en-GB';for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);const iso=d.toISOString().slice(0,10);const dayTx=txs.filter(function(x){return x.date===iso});const comm=dayTx.reduce(function(s,x){return s+x.comm},0);days.push({label:d.toLocaleDateString(loc,{weekday:'short'}),iso:iso,comm:comm})}const max=Math.max.apply(null,days.map(function(d){return d.comm}).concat([1]));el.innerHTML=days.map(function(d){return '<div class="mktCol"><b>'+fmt(d.comm)+'</b><div class="mktBar" style="height:'+Math.max(8,d.comm/max*110)+'px"></div><small>'+d.label+'<br>'+d.iso.slice(5)+'</small></div>'}).join('');const today=days[6].comm,yest=days[5].comm;document.getElementById('mktIndex').textContent=fmt(today)+' TSh';const diff=yest?Math.round((today-yest)/yest*100):0;const tr=document.getElementById('mktTrend');tr.textContent=(diff>=0?'▲ +':'▼ ')+diff+'% '+t('todayVsYest');tr.style.color=diff>=0?'#2ECC71':'#FF5A5A';const perNet={};txs.forEach(function(x){perNet[x.net]=(perNet[x.net]||0)+x.comm});const total=Object.values(perNet).reduce(function(s,v){return s+v},0)||1;const sorted=Object.entries(perNet).sort(function(a,b){return b[1]-a[1]});document.getElementById('mktNets').innerHTML='<b style="color:#071E3A">'+t('leadingNet')+'</b>'+(sorted.length?sorted.map(function(e){return '<div class="netRow"><span>'+e[0]+' • '+fmt(e[1])+' TSh</span><span class="pct">'+Math.round(e[1]/total*100)+'%</span></div>'}).join(''):'<p class="notice">'+t('noTx')+'</p>')}
-function render(){if(!me)return;const txs=visibleTx();const today=todayISO();const ym=today.slice(0,7);const dayTx=txs.filter(function(x){return x.date===today});const monthTx=txs.filter(function(x){return x.date.slice(0,7)===ym});const sDay=dayTx.reduce(function(s,x){return s+x.comm},0);const sMonth=monthTx.reduce(function(s,x){return s+x.comm},0);const sGrand=txs.reduce(function(s,x){return s+x.comm},0);document.getElementById('sToday').textContent=fmt(sDay)+' TSh';document.getElementById('sMonth').textContent=fmt(sMonth)+' TSh';document.getElementById('sTx').textContent=dayTx.length;document.getElementById('sGrand').textContent=fmt(sGrand)+' TSh';const target=me.target||500000;const remain=Math.max(0,target-sMonth);const now=new Date();const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();const daysLeft=daysInMonth-now.getDate()+1;const perDay=Math.ceil(remain/Math.max(1,daysLeft));let msg='';if(remain<=0)msg='🎉 '+(lang==='sw'?'Hongera! Umemaliza lengo la mwezi.':'Congratulations! Monthly target reached.');else if(lang==='sw')msg='🎯 Unabakiwa na <b>'+fmt(remain)+' TSh</b>. Siku zilizobaki: <b>'+daysLeft+'</b>. Fanya kamisheni <b>'+fmt(perDay)+' TSh</b> kwa siku kufikia lengo.';else msg='🎯 Remaining: <b>'+fmt(remain)+' TSh</b>. Days left: <b>'+daysLeft+'</b>. Earn <b>'+fmt(perDay)+' TSh</b> per day to reach target.';document.getElementById('strategy').innerHTML=msg;const list=document.getElementById('list');if(!txs.length)list.innerHTML='<p class="notice">'+(lang==='sw'?'Hakuna miamala bado. Bonyeza Mode ya Haraka au andika hapo juu.':'No transactions yet. Tap Rush Mode or add above.')+'</p>';else{list.innerHTML=txs.map(function(x){const actTxt=x.act==='withdraw'?(lang==='sw'?'Kutoa':'Withdraw'):(lang==='sw'?'Kuweka':'Deposit');const ownerTxt=isAdmin()?' • '+x.owner:'';return '<div class="tx"><div><b>'+x.net+'</b> • '+actTxt+ownerTxt+'<small>'+x.date+' • '+(lang==='sw'?'Kiasi ':'Amount ')+fmt(x.amt)+' TSh • '+(lang==='sw'?'Kamisheni +':'Commission +')+fmt(x.comm)+' TSh</small></div><button class="del" onclick="delTx(\''+x.id+'\')">'+(lang==='sw'?'Futa':'Delete')+'</button></div>'}).join('')}updatePlan();renderMarket();renderAnalytics();calcRecon()}
+function render(){if(!me)return;const txs=visibleTx();const today=todayISO();const ym=today.slice(0,7);const dayTx=txs.filter(function(x){return x.date===today});const monthTx=txs.filter(function(x){return x.date.slice(0,7)===ym});const sDay=dayTx.reduce(function(s,x){return s+x.comm},0);const sMonth=monthTx.reduce(function(s,x){return s+s.comm},0);const sGrand=txs.reduce(function(s,x){return s+x.comm},0);document.getElementById('sToday').textContent=fmt(sDay)+' TSh';document.getElementById('sMonth').textContent=fmt(sMonth)+' TSh';document.getElementById('sTx').textContent=dayTx.length;document.getElementById('sGrand').textContent=fmt(sGrand)+' TSh';const target=me.target||500000;const remain=Math.max(0,target-sMonth);const now=new Date();const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();const daysLeft=daysInMonth-now.getDate()+1;const perDay=Math.ceil(remain/Math.max(1,daysLeft));let msg='';if(remain<=0)msg='🎉 '+(lang==='sw'?'Hongera! Umemaliza lengo la mwezi.':'Congratulations! Monthly target reached.');else if(lang==='sw')msg='🎯 Unabakiwa na <b>'+fmt(remain)+' TSh</b>. Siku zilizobaki: <b>'+daysLeft+'</b>. Fanya kamisheni <b>'+fmt(perDay)+' TSh</b> kwa siku kufikia lengo.';else msg='🎯 Remaining: <b>'+fmt(remain)+' TSh</b>. Days left: <b>'+daysLeft+'</b>. Earn <b>'+fmt(perDay)+' TSh</b> per day to reach target.';document.getElementById('strategy').innerHTML=msg;const list=document.getElementById('list');if(!txs.length)list.innerHTML='<p class="notice">'+(lang==='sw'?'Hakuna miamala bado. Bonyeza Mode ya Haraka au andika hapo juu.':'No transactions yet. Tap Rush Mode or add above.')+'</p>';else{list.innerHTML=txs.map(function(x){const actTxt=x.act==='withdraw'?(lang==='sw'?'Kutoa':'Withdraw'):(lang==='sw'?'Kuweka':'Deposit');const ownerTxt=isAdmin()?' • '+x.owner:'';return '<div class="tx"><div><b>'+x.net+'</b> • '+actTxt+ownerTxt+'<small>'+x.date+' • '+(lang==='sw'?'Kiasi ':'Amount ')+fmt(x.amt)+' TSh • '+(lang==='sw'?'Kamisheni +':'Commission +')+fmt(x.comm)+' TSh</small></div><button class="del" onclick="delTx(\''+x.id+'\')">'+(lang==='sw'?'Futa':'Delete')+'</button></div>'}).join('')}updatePlan();renderMarket();renderAnalytics();calcRecon()}
 function rushNet(name,btn){rushNetSel=name;document.querySelectorAll('.rushNet').forEach(function(b){b.classList.remove('on')});btn.classList.add('on')}
 async function rushTap(amt){if(!me||!db)return;const act=document.getElementById('rushAct').value;const r=commissionFor(rushNetSel,act,amt);if(!r.found){document.getElementById('rushMsg').innerHTML=(lang==='sw'?'Hakuna kiwango cha ':'No rate for ')+'<b>'+rushNetSel+'</b>';return}await db.collection('tx').add({owner:me.username,date:document.getElementById('fDate').value||todayISO(),net:rushNetSel,act:act,amt:amt,comm:r.comm,tierAmt:r.tierAmt,createdAt:Date.now()});document.getElementById('rushMsg').innerHTML='✓ <b>'+rushNetSel+' '+(act==='withdraw'?(lang==='sw'?'Kutoa':'Withdraw'):(lang==='sw'?'Kuweka':'Deposit'))+' '+fmt(amt)+' TSh</b> • '+(lang==='sw'?'Kamisheni +':'Commission +')+fmt(r.comm)+' TSh';if(navigator.vibrate)navigator.vibrate(60)}
 function rushOther(){const v=prompt(lang==='sw'?'Kiasi (TSh)?':'Amount (TSh)?','');if(v&&+v>0)rushTap(+v)}
 async function savePlan(){if(!me)return;me.target=+document.getElementById('planTarget').value||500000;me.planDays=+document.getElementById('planDays').value||30;document.getElementById('setTarget').value=me.target;await db.collection('users').doc(me.username).update({target:me.target,planDays:me.planDays});render()}
 function updatePlan(){const pt=document.getElementById('planTarget'),pd=document.getElementById('planDays');if(!pt||!me)return;if(document.activeElement!==pt)pt.value=me.target||500000;if(document.activeElement!==pd)pd.value=me.planDays||30;const txs=visibleTx();const now=new Date(),ym=now.toISOString().slice(0,7);const monthTx=txs.filter(function(x){return x.date.slice(0,7)===ym});const achieved=monthTx.reduce(function(s,x){return s+x.comm},0);const remain=Math.max(0,(me.target||500000)-achieved);const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();const calRemain=daysInMonth-now.getDate()+1;const workRemain=Math.max(1,Math.round((me.planDays||30)*calRemain/daysInMonth));const commDay=Math.ceil(remain/workRemain);const avg=monthTx.length?achieved/monthTx.length:0;const txDay=avg>0?Math.ceil(commDay/avg):0;const dayTx=txs.filter(function(x){return x.date===todayISO()});const todayComm=dayTx.reduce(function(s,x){return s+x.comm},0);document.getElementById('planCommDay').textContent=fmt(commDay)+' TSh';document.getElementById('planTxDay').textContent=txDay?txDay+(lang==='sw'?' / siku':' / day'):'-';document.getElementById('planTodayTx').textContent=dayTx.length+(lang==='sw'?' miamala':' transactions');document.getElementById('planTodayComm').textContent=fmt(todayComm)+' TSh';let m='';if(achieved>=(me.target||500000))m='🎉 '+(lang==='sw'?'Umemaliza lengo la mwezi!':'Monthly target reached!');else if(lang==='sw')m='📅 Unabakiwa na siku <b>'+workRemain+'</b> za kazi. Kila siku fanya kamisheni <b>'+fmt(commDay)+' TSh</b>'+(txDay?', yaani miamala <b>'+txDay+'</b> kwa siku.':' . Fanya miamala ya kwanza, mfumo utakuambia idadi.');else m='📅 <b>'+workRemain+'</b> working days left. Earn <b>'+fmt(commDay)+' TSh</b> per day'+(txDay?', about <b>'+txDay+'</b> transactions per day.':'.');document.getElementById('planMsg').innerHTML=m}
 function exportData(){const data={users:usersList,tx:allTx,tiers:tiersData,exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='timiza-backup.json';a.click()}
-let voiceRec=null,listening=false;
-function speakMsg(msg){if(!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang=lang==='sw'?'sw-TZ':'en-US';u.rate=1;speechSynthesis.speak(u)}catch(e){}}
-function showVoice(heard,result){const t=document.getElementById('voiceToast');if(!t)return;t.style.display='block';t.innerHTML=(lang==='sw'?'🎤 Umesema: ':'🎤 You said: ')+'<b>'+heard+'</b><br>'+result;setTimeout(function(){t.style.display='none'},7000)}
+let voiceRec=null,listening=false,voiceHandled=false,voiceTimer=null;
+function speakMsg(msg){
+ if(!('speechSynthesis' in window))return;
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(msg);
+  u.lang=lang==='sw'?'sw-TZ':'en-US';
+  u.rate=1.18;u.pitch=1.05;u.volume=1;
+  const vs=speechSynthesis.getVoices();
+  const pref=lang==='sw'?'sw':'en';
+  const v=vs.find(function(x){return x.lang&&x.lang.toLowerCase().startsWith(pref)});
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+function showVoice(heard,result){
+ const t=document.getElementById('voiceToast');if(!t)return;
+ t.style.display='block';
+ t.innerHTML=(lang==='sw'?'🎤 Umesema: ':'🎤 You said: ')+'<b>'+heard+'</b><br>'+result;
+ clearTimeout(t._hide);t._hide=setTimeout(function(){t.style.display='none'},6000);
+}
 function parseAmount(text){
  const low=text.toLowerCase().replace(/,/g,'');
- const hasScale=low.includes('laki')||low.includes('elfu')||low.includes('mia')||low.includes('milioni')||low.includes('hundred')||low.includes('thousand')||low.includes('million');
- if(!hasScale){const nums=low.match(/\d+/g);if(nums)return Math.max.apply(null,nums.map(Number))}
+ const toks=low.split(/\s+/);
+ const isEn=low.includes('hundred')||low.includes('thousand')||low.includes('million');
+ if(isEn){
+  const enNums={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+  let total=0,current=0;
+  for(let i=0;i<toks.length;i++){
+   const tok=toks[i];
+   if(enNums[tok]!==undefined)current+=enNums[tok];
+   else if(/^\d+$/.test(tok))current+=parseInt(tok,10);
+   else if(tok==='hundred')current=(current||1)*100;
+   else if(tok==='thousand'){total+=(current||1)*1000;current=0}
+   else if(tok==='million'){total+=(current||1)*1000000;current=0}
+  }
+  const res=total+current;
+  if(res>0)return res;
+ }
  const numWords={moja:1,one:1,mbili:2,two:2,tatu:3,three:3,nne:4,four:4,tano:5,five:5,sita:6,six:6,saba:7,seven:7,nane:8,eight:8,tisa:9,nine:9,kumi:10,ten:10,ishirini:20,twenty:20,thelathini:30,thirty:30,arobaini:40,forty:40,hamsini:50,fifty:50,sitini:60,sixty:60,sabini:70,seventy:70,themanini:80,eighty:80,tisini:90,ninety:90};
  const scales={mia:100,hundred:100,elfu:1000,thousand:1000,laki:100000,milioni:1000000,million:1000000};
- const toks=low.split(/\s+/);let total=0;
+ function tokVal(tok){if(numWords[tok]!==undefined)return numWords[tok];if(/^\d+$/.test(tok))return parseInt(tok,10);return undefined}
+ let total=0;
  for(let i=0;i<toks.length;i++){
   const tok=toks[i];
-  if(scales[tok]!==undefined){const nx=numWords[toks[i+1]];if(nx!==undefined){total+=scales[tok]*nx;i++}else total+=scales[tok]}
-  else if(numWords[tok]!==undefined){const ns=scales[toks[i+1]];if(ns!==undefined){total+=numWords[tok]*ns;i++}else total+=numWords[tok]}
+  if(scales[tok]!==undefined){const nx=tokVal(toks[i+1]);if(nx!==undefined){total+=scales[tok]*nx;i++}else total+=scales[tok]}
+  else{const nv=tokVal(tok);if(nv!==undefined){const ns=scales[toks[i+1]];if(ns!==undefined){total+=nv*ns;i++}else total+=nv}}
  }
- if(total>0)return total;
- const nums2=low.match(/\d+/g);return nums2?Math.max.apply(null,nums2.map(Number)):0;
+ return total;
 }
-function detectNet(text){const t=text.toLowerCase();if(t.includes('mpesa')||t.includes('m pesa')||t.includes('m-pesa'))return 'M-Pesa';if(t.includes('mix')||t.includes('yas'))return 'Mix by Yas';if(t.includes('airtel'))return 'Airtel Money';if(t.includes('halo'))return 'Halotel';return rushNetSel||'M-Pesa'}
-function walletIndex(text){const t=text.toLowerCase();if(t.includes('mpesa')||t.includes('m pesa'))return 0;if(t.includes('mix')||t.includes('yas'))return 1;if(t.includes('airtel'))return 2;if(t.includes('halo'))return 3;if(t.includes('cash')||t.includes('taslimu')||t.includes('mfukoni')||t.includes('pesa taslimu'))return 4;return -1}
+function detectNet(text){
+ const t=text.toLowerCase();
+ if(t.includes('mpesa')||t.includes('m pesa')||t.includes('m-pesa')||t.includes('em pesa')||t.includes('empesa'))return 'M-Pesa';
+ if(t.includes('mix')||t.includes('miks')||t.includes('yas'))return 'Mix by Yas';
+ if(t.includes('airtel'))return 'Airtel Money';
+ if(t.includes('halo'))return 'Halotel';
+ return rushNetSel||'M-Pesa';
+}
+function walletIndex(text){
+ const t=text.toLowerCase();
+ if(t.includes('mpesa')||t.includes('m pesa')||t.includes('empesa'))return 0;
+ if(t.includes('mix')||t.includes('miks')||t.includes('yas'))return 1;
+ if(t.includes('airtel'))return 2;
+ if(t.includes('halo'))return 3;
+ if(t.includes('cash')||t.includes('taslimu')||t.includes('mfukoni'))return 4;
+ return -1;
+}
+function navTarget(low){
+ const has=function(){for(let i=0;i<arguments.length;i++)if(low.includes(arguments[i]))return true;return false};
+ if(has('hesabu','recon','reconciliation'))return ['page-recon',lang==='sw'?'Hesabu':'Reconciliation'];
+ if(has('soko','market'))return ['page-market','Market'];
+ if(has('takwimu','stats','analytics'))return ['page-analytics',lang==='sw'?'Takwimu':'Stats'];
+ if(has('lengo','target'))return ['page-target',lang==='sw'?'Lengo':'Target'];
+ if(has('historia','history'))return ['page-history',lang==='sw'?'Historia':'History'];
+ if(has('viwango','rates'))return ['page-rates',lang==='sw'?'Viwango':'Rates'];
+ if(has('nyumbani','home'))return ['page-home','Home'];
+ if(has('profile','profaili'))return ['page-profile','Profile'];
+ return null;
+}
+function isCompleteCommand(text){
+ const low=text.toLowerCase();
+ if(navTarget(low))return true;
+ const hasAct=low.includes('weka')||low.includes('toa')||low.includes('deposit')||low.includes('withdraw');
+ return hasAct && parseAmount(text)>0;
+}
 async function handleVoiceCommand(text){
  const low=text.toLowerCase();
  const amt=parseAmount(text);
  if(low.includes('msaada')||low.includes('help')){
-  const msg=lang==='sw'?'Sema: Mpesa weka laki mbili. Au toa elfu kumi Airtel. Fungua hesabu. Fungua market. Fungua takwimu. Fungua lengo. Fungua historia. Fungua viwango. Soma kamisheni ya leo. Soma hesabu ya leo. Weka lengo laki tano. Fungua Mpesa laki sita. Closing Mpesa laki saba. Badili lugha English.':'Say: Mpesa weka laki mbili. Or toa elfu kumi Airtel. Open hesabu. Open market. Read commission today.';
-  showVoice(text,'🎤 '+msg);speakMsg(msg);return;
+  const msg=lang==='sw'?'Sema: Fungua hesabu. Mpesa weka laki mbili. Airtel toa elfu kumi. Soma kamisheni ya leo.':'Say: Open reconciliation. M-Pesa deposit two hundred thousand. Airtel withdraw ten thousand. Read today commission.';
+  showVoice(text,msg);speakMsg(msg);return;
  }
  if(low.includes('lugha')||low.includes('language')||low.includes('badili')){
   if(low.includes('english')||low.includes('kiingereza')){setLang('en');const m='Language changed to English';showVoice(text,m);speakMsg(m);return}
   if(low.includes('kiswahili')||low.includes('swahili')){setLang('sw');const m='Lugha imebadilika kuwa Kiswahili';showVoice(text,m);speakMsg(m);return}
  }
- // Opening / Closing kwa sauti
  const wi=walletIndex(text);
  const walletNames=['M-Pesa','Mix by Yas','Airtel Money','Halopesa','Cash'];
  if(wi>=0 && amt>0 && (low.includes('closing')||low.includes('funga')||low.includes('actual')||low.includes('mkononi'))){
   const el=document.getElementById('c'+wi);if(el)el.value=amt;
   goPage('page-recon',null);calcRecon();
-  const m=(lang==='sw'?'Closing ya ':'Closing for ')+walletNames[wi]+' '+fmt(amt)+' TSh '+(lang==='sw'?'imewekwa':'set');
+  const m=(lang==='sw'?'Closing ya ':'Closing for ')+walletNames[wi]+' '+fmt(amt)+' '+(lang==='sw'?'imewekwa':'set');
   showVoice(text,'✅ '+m);speakMsg(m);return;
  }
- if(wi>=0 && amt>0 && (low.includes('opening')||low.includes('ufunguzi')||(low.includes('fungua')&&!low.includes('hesabu')&&!low.includes('market')&&!low.includes('takwimu')))){
+ if(wi>=0 && amt>0 && (low.includes('opening')||low.includes('ufunguzi'))){
   const el=document.getElementById('o'+wi);if(el)el.value=amt;
   goPage('page-recon',null);calcRecon();
-  const m=(lang==='sw'?'Opening ya ':'Opening for ')+walletNames[wi]+' '+fmt(amt)+' TSh '+(lang==='sw'?'imewekwa':'set');
+  const m=(lang==='sw'?'Opening ya ':'Opening for ')+walletNames[wi]+' '+fmt(amt)+' '+(lang==='sw'?'imewekwa':'set');
   showVoice(text,'✅ '+m);speakMsg(m);return;
  }
- // Lengo kwa sauti
- if(low.includes('lengo') && amt>=10000 && !low.includes('fungua') && !low.includes('soma') && !low.includes('niambie')){
+ if(low.includes('lengo') && amt>=10000 && !low.includes('fungua') && !low.includes('soma') && !low.includes('open') && !low.includes('read')){
   if(me&&db){me.target=amt;await db.collection('users').doc(me.username).update({target:amt});const st=document.getElementById('setTarget');if(st)st.value=amt;const pt=document.getElementById('planTarget');if(pt)pt.value=amt;render()}
-  const m=(lang==='sw'?'Lengo limewekwa laki ':'Target set to ')+fmt(amt)+' TSh';
+  const m=(lang==='sw'?'Lengo limewekwa ':'Target set to ')+fmt(amt)+' TSh';
   showVoice(text,'✅ '+m);speakMsg(m);return;
  }
- // Kusoma kwa sauti
- if(low.includes('soma')||low.includes('niambie')||low.includes('ambie')||low.includes('hesabu ya leo')||low.includes('balance')||(low.includes('kamisheni')&&(low.includes('leo')||low.includes('mwezi')||low.includes('today')||low.includes('month')))){
+ const wantsRead=low.includes('soma')||low.includes('niambie')||low.includes('ambie')||low.includes('ngapi')||low.includes('read')||low.includes('tell')||low.includes('how much');
+ if(wantsRead || ((low.includes('kamisheni')||low.includes('commission')||low.includes('balance')) && !low.includes('fungua') && !low.includes('open'))){
   calcRecon();renderAnalytics();
   let msg='';
-  if(low.includes('balance')||low.includes('loss')||low.includes('upungufu')||low.includes('ziara')||low.includes('hesabu ya leo')){
-   const open=document.getElementById('rOpenTotal').textContent,exp=document.getElementById('rExpTotal').textContent,bal=document.getElementById('rBalance').textContent,li=document.getElementById('rLossInc').textContent;
-   msg=(lang==='sw'?'Hesabu ya leo. Opening ':'Today reconciliation. Opening ')+open+'. '+(lang==='sw'?'Inapaswa kuwa ':'Expected ')+exp+'. '+(lang==='sw'?'Tofauti ':'Balance ')+bal+'. '+li;
-  }else if(low.includes('takwimu')||low.includes('wastani')||low.includes('average')){
-   msg=(lang==='sw'?'Takwimu. Leo miamala ':'Stats. Today transactions ')+document.getElementById('anTodayCount').textContent+', '+(lang==='sw'?'wiki ':'week ')+document.getElementById('anWeekCount').textContent+', '+(lang==='sw'?'mwezi ':'month ')+document.getElementById('anMonthCount').textContent+'. '+(lang==='sw'?'Wastani wa mwezi ':'Monthly average ')+document.getElementById('anMonthAvg').textContent;
-  }else if(low.includes('lengo')){
+  if(low.includes('balance')||low.includes('upungufu')||low.includes('ziara')||low.includes('hesabu ya leo')||low.includes('reconciliation')){
+   msg=(lang==='sw'?'Hesabu ya leo. Opening ':'Today reconciliation. Opening ')+document.getElementById('rOpenTotal').textContent+'. '+(lang==='sw'?'Inapaswa kuwa ':'Expected ')+document.getElementById('rExpTotal').textContent+'. '+(lang==='sw'?'Tofauti ':'Balance ')+document.getElementById('rBalance').textContent+'. '+document.getElementById('rLossInc').textContent;
+  }else if(low.includes('takwimu')||low.includes('wastani')||low.includes('average')||low.includes('stats')){
+   msg=lang==='sw'?('Leo miamala '+document.getElementById('anTodayCount').textContent+', wiki '+document.getElementById('anWeekCount').textContent+', mwezi '+document.getElementById('anMonthCount').textContent+'. Wastani wa mwezi '+document.getElementById('anMonthAvg').textContent):('Today '+document.getElementById('anTodayCount').textContent+' transactions, week '+document.getElementById('anWeekCount').textContent+', month '+document.getElementById('anMonthCount').textContent+'. Monthly average '+document.getElementById('anMonthAvg').textContent);
+  }else if(low.includes('lengo')||low.includes('target')){
    msg=document.getElementById('strategy').textContent;
   }else if(low.includes('mwezi')||low.includes('month')){
    msg=(lang==='sw'?'Kamisheni ya mwezi ni ':'Monthly commission is ')+document.getElementById('sMonth').textContent;
   }else{
-   msg=(lang==='sw'?'Kamisheni ya leo ni ':'Today commission is ')+document.getElementById('sToday').textContent+'. '+(lang==='sw'?'Miamala ya leo ni ':'Transactions today ')+document.getElementById('sTx').textContent;
+   msg=(lang==='sw'?'Kamisheni ya leo ni ':'Today commission is ')+document.getElementById('sToday').textContent+'. '+(lang==='sw'?'Miamala ya leo ni ':'Transactions today: ')+document.getElementById('sTx').textContent;
   }
   showVoice(text,'🔊 '+msg);speakMsg(msg);return;
  }
- // Viwango kwa usalama
  if(low.includes('viwango') && (low.includes('ongeza')||low.includes('add'))){
   goPage('page-rates',document.getElementById('navRatesBtn'));
-  const m=lang==='sw'?'Kwa usalama, ongeza viwango kwenye ukurasa wa Viwango kwa kuandika':'For safety, add rates on the Rates page by typing';
+  const m=lang==='sw'?'Kwa usalama, ongeza viwango kwa kuandika':'For safety, add rates by typing';
   showVoice(text,'🔒 '+m);speakMsg(m);return;
  }
- // Navigation
- const navs=[['hesabu','page-recon','Hesabu'],['recon','page-recon','Hesabu'],['soko','page-market','Market'],['market','page-market','Market'],['takwimu','page-analytics','Takwimu'],['stats','page-analytics','Takwimu'],['lengo','page-target','Lengo'],['target','page-target','Lengo'],['historia','page-history','Historia'],['history','page-history','Historia'],['viwango','page-rates','Viwango'],['rates','page-rates','Viwango'],['nyumbani','page-home','Home'],['home','page-home','Home'],['profile','page-profile','Profile'],['profaili','page-profile','Profile']];
- for(let i=0;i<navs.length;i++){
-  if((low.includes('fungua')||low.includes('open')||low.includes('enda')||low.includes('nenda')||low.includes('onyesha'))&&low.includes(navs[i][0])){
-   goPage(navs[i][1],null);
-   const m=(lang==='sw'?'Inafunguka ':'Opening ')+navs[i][2];
-   showVoice(text,'✅ '+m);speakMsg(m);return;
-  }
+ const nav=navTarget(low);
+ const wantsOpen=low.includes('fungua')||low.includes('fungulia')||low.includes('open')||low.includes('enda')||low.includes('nenda')||low.includes('onyesha')||low.includes('tazama')||low.includes('go to');
+ if(nav && (wantsOpen || amt===0)){
+  goPage(nav[0],null);
+  const m=(lang==='sw'?'Inafunguka ':'Opening ')+nav[1];
+  showVoice(text,'✅ '+m);speakMsg(m);return;
  }
- // Miamala
+ if(low.includes('andika miamala')||low.includes('weka miamala')||low.includes('record transaction')){
+  goPage('page-home',document.querySelector('.bottomnav button'));
+  setTimeout(function(){const a=document.getElementById('addSec');if(a)a.scrollIntoView({behavior:'smooth'});const f=document.getElementById('fAmt');if(f)f.focus()},150);
+  const m=lang==='sw'?'Andika miamala imefunguka':'Record transaction opened';
+  showVoice(text,'✅ '+m);speakMsg(m);return;
+ }
  let act=null;
  if(low.includes('weka')||low.includes('deposit')||low.includes('ingiza'))act='deposit';
  else if(low.includes('toa')||low.includes('withdraw')||low.includes('chukua'))act='withdraw';
@@ -391,33 +455,60 @@ async function handleVoiceCommand(text){
  const net=detectNet(text);
  if(amt>0 && me && db){
   const r=commissionFor(net,act,amt);
-  if(!r.found){const m=(lang==='sw'?'Hakuna kiwango cha kamisheni kwa ':'No commission rate for ')+net+' '+fmt(amt);showVoice(text,'⚠️ '+m);speakMsg(m);return}
+  if(!r.found){const m=(lang==='sw'?'Hakuna kiwango cha ':'No rate for ')+net+' '+fmt(amt);showVoice(text,'⚠️ '+m);speakMsg(m);return}
   await db.collection('tx').add({owner:me.username,date:todayISO(),net:net,act:act,amt:amt,comm:r.comm,tierAmt:r.tierAmt,createdAt:Date.now(),via:'voice'});
   const actTxt=act==='deposit'?(lang==='sw'?'kuweka':'deposit'):(lang==='sw'?'kutoa':'withdraw');
   const m=(lang==='sw'?'Imerekodiwa. ':'Recorded. ')+net+' '+actTxt+' '+fmt(amt)+' TSh. '+(lang==='sw'?'Kamisheni ':'Commission ')+fmt(r.comm)+' TSh';
-  showVoice(text,'✅ '+m);speakMsg(m);if(navigator.vibrate)navigator.vibrate(80);return;
+  showVoice(text,'✅ '+m);speakMsg(m);if(navigator.vibrate)navigator.vibrate(50);return;
  }
- const hint=lang==='sw'?'Sikuelewa. Jaribu kusema: Mpesa weka laki mbili, au fungua hesabu, au soma kamisheni ya leo':'I did not understand. Try: Mpesa weka laki mbili, or fungua hesabu';
+ const hint=lang==='sw'?'Sikuelewa. Sema: Fungua hesabu, au Mpesa weka laki mbili, au soma kamisheni ya leo':'I did not understand. Say: Open reconciliation, or M-Pesa deposit two hundred thousand, or read today commission';
  showVoice(text,'⚠️ '+hint);speakMsg(hint);
 }
 function startVoice(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const btn=document.getElementById('micBtn');
- if(!SR){const msg=lang==='sw'?'Simu yako haiungi mkono sauti. Tumia Chrome':'Your phone does not support voice. Use Chrome';alert(msg);speakMsg(msg);return}
+ if(!SR){alert(lang==='sw'?'Tumia Chrome kwa sauti':'Use Chrome for voice');return}
  if(listening){try{voiceRec.stop()}catch(e){}return}
+ try{speechSynthesis.cancel()}catch(e){}
+ voiceHandled=false;
  voiceRec=new SR();
  voiceRec.lang=lang==='sw'?'sw-TZ':'en-US';
- voiceRec.interimResults=false;voiceRec.maxAlternatives=1;
- voiceRec.onstart=function(){listening=true;btn.classList.add('listening');btn.textContent='🔴';showVoice('...',lang==='sw'?'Nasikiliza, sema sasa...':'Listening, speak now...')};
- voiceRec.onresult=function(e){const txt=e.results[0][0].transcript;handleVoiceCommand(txt)};
- voiceRec.onend=function(){listening=false;btn.classList.remove('listening');btn.textContent='🎤'};
+ voiceRec.interimResults=true;voiceRec.maxAlternatives=1;voiceRec.continuous=false;
+ voiceRec.onstart=function(){
+  listening=true;btn.classList.add('listening');btn.textContent='🔴';
+  if(navigator.vibrate)navigator.vibrate(30);
+  showVoice('...',lang==='sw'?'Nasikiliza...':'Listening...');
+  clearTimeout(voiceTimer);
+  voiceTimer=setTimeout(function(){if(listening&&!voiceHandled){try{voiceRec.stop()}catch(e){}}},7000);
+ };
+ voiceRec.onresult=function(e){
+  const res=e.results[e.results.length-1];
+  const txt=res[0].transcript.trim();
+  if(!txt)return;
+  showVoice(txt,res.isFinal?'':'...');
+  if(res.isFinal){
+   if(voiceHandled)return;voiceHandled=true;clearTimeout(voiceTimer);
+   try{voiceRec.stop()}catch(err){}
+   handleVoiceCommand(txt);
+  }else if(isCompleteCommand(txt)){
+   if(voiceHandled)return;voiceHandled=true;clearTimeout(voiceTimer);
+   try{voiceRec.stop()}catch(err){}
+   handleVoiceCommand(txt);
+  }
+ };
+ voiceRec.onend=function(){listening=false;btn.classList.remove('listening');btn.textContent='🎤';clearTimeout(voiceTimer)};
  voiceRec.onerror=function(e){
-  listening=false;btn.classList.remove('listening');btn.textContent='🎤';
-  if(e.error==='not-allowed'||e.error==='service-not-allowed'){const msg=lang==='sw'?'Ruhusu microphone kwanza':'Allow microphone first';showVoice('',msg);speakMsg(msg)}
-  else if(e.error==='language-not-supported'){voiceRec.lang='en-US';try{voiceRec.start();listening=true;btn.classList.add('listening')}catch(err){}}
+  listening=false;btn.classList.remove('listening');btn.textContent='🎤';clearTimeout(voiceTimer);
+  if(e.error==='language-not-supported'){
+   try{voiceRec.lang='en-US';voiceHandled=false;voiceRec.start();listening=true;btn.classList.add('listening');btn.textContent='🔴'}catch(err){}
+  }else if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+   const m=lang==='sw'?'Ruhusu microphone kwanza':'Allow microphone first';
+   showVoice('',m);speakMsg(m);
+  }
  };
  try{voiceRec.start()}catch(e){}
 }
+if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()}}
 document.getElementById('fDate').value=todayISO();const rd0=document.getElementById('reconDate');if(rd0)rd0.value=todayISO();applyLang();
 if(initFirebase()){checkFirstAdmin();const saved=localStorage.getItem('timiza_session_user');if(saved){db.collection('users').doc(saved).get().then(function(doc){if(doc.exists){me=Object.assign({id:doc.id},doc.data());if(me.blocked||isExpired(me)){showBlocked()}else{startListeners();showApp()}}}).catch(function(){})}}
 </script>
